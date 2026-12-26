@@ -1,0 +1,378 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#21382D" />
+  <title>我们的婚礼筹备看板</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85'>💍</text></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="locked">
+  <!-- Login Gate -->
+  <div id="loginGate" class="login-gate">
+    <div class="login-card">
+      <div class="brand-mark">🌿</div>
+      <h1>我们的婚礼筹备看板</h1>
+      <p class="login-sub">仅限我们两人，请先登录</p>
+      <form id="loginForm" autocomplete="on">
+        <input id="loginUser" class="input" type="text" name="username" autocomplete="username" placeholder="用户名" inputmode="numeric" required />
+        <input id="loginPw" class="input" type="password" name="password" autocomplete="current-password" placeholder="密码" required />
+        <div class="login-opts">
+          <label><input id="loginRemember" type="checkbox" checked /> 在此设备保持登录</label>
+          <label><input id="loginShowPw" type="checkbox" /> 显示密码</label>
+        </div>
+        <div id="loginError" class="login-error" role="alert" hidden></div>
+        <button id="loginSubmit" class="btn btn-primary" type="submit">登录</button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Top Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">🌿</div>
+        <div class="brand-text">
+          <h1>2027.05.09 草坪婚礼</h1>
+          <span>南京青龙山庄园 · 筹备同步看板</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="主导航">
+        <button class="nav-btn active" data-view="overview">总览</button>
+        <button class="nav-btn" data-view="timeline">时间线</button>
+        <button class="nav-btn" data-view="budget">预算账本</button>
+        <button class="nav-btn" data-view="checklist">采购清单</button>
+        <button class="nav-btn" data-view="schedule">当天流程</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="logoutBtn" class="btn btn-soft" type="button" title="退出登录">退出</button>
+        <button id="openSyncBtn" class="sync-pill-btn" type="button">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="syncBtnLabel">同步给未婚妻</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Banner -->
+    <section class="hero-card">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span>💍 2027年5月9日 · 星期日 · 母亲节</span>
+          </div>
+          <h2 class="hero-title">南京青龙山庄园 · 简约草坪婚礼</h2>
+          <div class="hero-chips" id="heroChips"></div>
+        </div>
+
+        <div class="countdown-box">
+          <div class="countdown-label">
+            <span>距离草坪仪式开始</span>
+            <span id="cloudStatusBadge">本地已自动保存</span>
+          </div>
+          <div class="countdown-nums tabular">
+            <div class="cd-unit"><strong id="cdDays">--</strong><span>天</span></div>
+            <div class="cd-unit"><strong id="cdHours">--</strong><span>时</span></div>
+            <div class="cd-unit"><strong id="cdMins">--</strong><span>分</span></div>
+            <div class="cd-unit"><strong id="cdSecs">--</strong><span>秒</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: OVERVIEW -->
+    <section id="view-overview" class="view-section active">
+      <div class="kpi-grid" id="overviewKpis"></div>
+
+      <div class="two-col">
+        <div>
+          <div class="card">
+            <div class="card-title-row">
+              <h3>🎯 当前最紧要行动（本月重点）</h3>
+              <button class="btn btn-soft" type="button" data-jump="timeline">查看全部时间线 →</button>
+            </div>
+            <div id="focusTaskList" class="focus-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h3>💌 二人备忘录 / 灵感留言</h3>
+              <span class="badge-soft">随链接一起同步</span>
+            </div>
+            <form id="noteForm" class="note-form">
+              <select id="noteAuthor" class="select" aria-label="留言人">
+                <option value="一起备忘">一起</option>
+                <option value="新郎">新郎</option>
+                <option value="未婚妻">未婚妻</option>
+              </select>
+              <input id="noteInput" class="input" type="text" placeholder="记下想法或待问策划/庄园的问题..." required />
+              <button class="btn btn-primary" type="submit">添加</button>
+            </form>
+            <div id="coupleNotesList"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title-row">
+              <h3>⚠️ 关键避坑与日期提醒</h3>
+              <span class="badge-soft badge-rose">点右上角可销项</span>
+            </div>
+            <div id="alertsList" class="alert-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h3>📌 已确认核心信息速查</h3>
+              <span class="badge-soft badge-gold">随时翻看</span>
+            </div>
+            <div class="focus-list" id="quickInfoList" style="font-size:13px; color:var(--ink-700);">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TIMELINE -->
+    <section id="view-timeline" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2>筹备时间线</h2>
+          <p>点击左侧圆圈一键打勾，点击右侧状态标签可切换进度；所有改动自动保存。</p>
+        </div>
+        <button id="addTaskBtn" class="btn btn-primary" type="button">+ 新增筹备事项</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="chip-group" id="statusFilterGroup">
+          <button class="filter-chip active" data-status="ALL">全部</button>
+          <button class="filter-chip" data-status="进行中">进行中</button>
+          <button class="filter-chip" data-status="待开始">待开始</button>
+          <button class="filter-chip" data-status="待确认">待确认</button>
+          <button class="filter-chip" data-status="已完成">已完成</button>
+        </div>
+        <select id="ownerFilter" class="select" aria-label="按负责人筛选">
+          <option value="ALL">全部负责人</option>
+          <option value="新人共同">新人共同</option>
+          <option value="新娘">新娘</option>
+          <option value="策划/四大">策划/四大</option>
+          <option value="双方父母">双方父母</option>
+        </select>
+        <input id="taskSearch" class="input search-input" type="search" placeholder="搜索事项、关键词..." />
+      </div>
+
+      <div id="timelineContainer"></div>
+    </section>
+
+    <!-- VIEW 3: BUDGET -->
+    <section id="view-budget" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2>婚礼预算 &amp; 已付定金账本</h2>
+          <p>点击任意金额格子可直接修改（自动重算小计与总预算），也能随时记下已付定金。</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-soft" type="button" data-preset="4">按4桌测算</button>
+          <button class="btn btn-soft" type="button" data-preset="4-5">4–5桌区间</button>
+          <button class="btn btn-soft" type="button" data-preset="5">按5桌测算</button>
+          <button id="addBudgetBtn" class="btn btn-primary" type="button">+ 新增支出项</button>
+        </div>
+      </div>
+
+      <div class="budget-summary-strip" id="budgetSummaryStrip"></div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>📊 南京草坪婚礼分类占比（按高值估算）</h3>
+          <span class="badge-soft" id="budgetDiffBadge">实时联动</span>
+        </div>
+        <div id="budgetChartBars" class="chart-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>💰 南京青龙山庄园草坪婚礼明细</h3>
+          <span class="badge-soft badge-gold">直接点击数字可编辑</span>
+        </div>
+        <div class="table-wrap">
+          <table class="budget-table">
+            <thead>
+              <tr>
+                <th>类别</th>
+                <th>项目</th>
+                <th>明细 / 备注</th>
+                <th class="num">低值（元）</th>
+                <th class="num">高值（元）</th>
+                <th class="num">已付/定金</th>
+                <th style="text-align:center;">状态</th>
+              </tr>
+            </thead>
+            <tbody id="budgetMainBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>🏮 两边老家酒席（计入总预算） &amp; 备注</h3>
+          <span class="badge-soft">礼金收入未计入</span>
+        </div>
+        <div class="table-wrap">
+          <table class="budget-table">
+            <thead>
+              <tr>
+                <th>类别</th>
+                <th>项目</th>
+                <th>明细 / 备注</th>
+                <th class="num">低值（元）</th>
+                <th class="num">高值（元）</th>
+                <th class="num">已付/定金</th>
+                <th style="text-align:center;">状态</th>
+              </tr>
+            </thead>
+            <tbody id="budgetHomeBody"></tbody>
+          </table>
+        </div>
+        <div id="budgetNotes" style="margin-top:14px; font-size:12px; color:var(--ink-500); line-height:1.7;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: CHECKLIST -->
+    <section id="view-checklist" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2>物品采购清单（4–5桌含接亲版）</h2>
+          <p>按采购节点分类，随时增删、打勾。</p>
+        </div>
+        <button id="addCheckBtn" class="btn btn-primary" type="button">+ 新增采购物品</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="chip-group" id="checkFilterGroup">
+          <button class="filter-chip active" data-chk="ALL">全部物品</button>
+          <button class="filter-chip" data-chk="PENDING">未完成</button>
+          <button class="filter-chip" data-chk="已完成">已完成</button>
+        </div>
+      </div>
+
+      <div id="checklistGrid" class="checklist-grid"></div>
+    </section>
+
+    <!-- VIEW 5: SCHEDULE -->
+    <section id="view-schedule" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2>婚礼前夜 &amp; 5月9日接亲+草坪流程表</h2>
+          <p>点任意卡片可按策划沟通结果微调，支持直接打印。</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="printBtn" class="btn btn-soft" type="button">🖨️ 打印流程</button>
+          <button id="addRosBtn" class="btn btn-primary" type="button">+ 新增环节</button>
+        </div>
+      </div>
+
+      <div id="scheduleContainer"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Floating Bottom Nav -->
+  <nav class="mobile-nav" aria-label="移动端导航">
+    <div class="mobile-nav-inner">
+      <button class="m-nav-btn active" data-view="overview"><span class="ico">🏡</span><span>总览</span></button>
+      <button class="m-nav-btn" data-view="timeline"><span class="ico">🗓️</span><span>时间线</span></button>
+      <button class="m-nav-btn" data-view="budget"><span class="ico">💰</span><span>预算</span></button>
+      <button class="m-nav-btn" data-view="checklist"><span class="ico">📦</span><span>清单</span></button>
+      <button class="m-nav-btn" data-view="schedule"><span class="ico">⏰</span><span>当天</span></button>
+    </div>
+  </nav>
+
+  <!-- Sync & Backup Modal -->
+  <div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="syncModalTitle">💞 与未婚妻同步进度</h3>
+        <button class="close-btn" type="button" data-close-modal="syncModal">&times;</button>
+      </div>
+
+      <div class="sync-card featured">
+        <h4>⚡ 方式一：一键生成微信同步链接（零配置 · 最推荐）</h4>
+        <p>把你当前的所有勾选、预算修改、备忘录打包成一个专属链接。直接发微信给未婚妻，她点开后一键即可同步最新进度，无需注册任何账号。</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="copySyncLinkBtn" class="btn btn-primary" type="button">📋 一键复制同步链接</button>
+          <button id="copySummaryTextBtn" class="btn btn-soft" type="button">💬 复制微信进度简报</button>
+        </div>
+      </div>
+
+      <div class="sync-card">
+        <h4>☁️ 方式二：GitHub Gist 自动云端实时同步（可选）</h4>
+        <p>想两台手机改完自动同步不用发链接？填一次 GitHub Token（仅勾选 <code>gist</code> 权限），即可开启双端云端自动同步，还能一键发免配置链接给未婚妻。</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="gistToken">GitHub Token（仅存在本机浏览器）</label>
+            <input id="gistToken" class="input" type="password" placeholder="ghp_xxxxxxxxxxxx" />
+          </div>
+          <div class="field">
+            <label for="gistId">Gist ID（首次可留空，点击下方自动创建私有 Gist）</label>
+            <input id="gistId" class="input" type="text" placeholder="留空将自动创建一个私有 Gist" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+            <button id="saveCloudBtn" class="btn btn-primary" type="button">保存并立即云端同步</button>
+            <button id="pullCloudBtn" class="btn btn-soft" type="button">↓ 从云端拉取</button>
+            <button id="shareCloudLinkBtn" class="btn btn-soft" type="button">🔗 复制未婚妻免配置链接</button>
+          </div>
+          <div id="cloudFeedback" style="font-size:12px; color:var(--ink-500);"></div>
+        </div>
+      </div>
+
+      <div class="sync-card">
+        <h4>💾 方式三：本地备份 &amp; 重置</h4>
+        <p>可随时导出 JSON 文件存档，或导入之前的备份文件。</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="exportJsonBtn" class="btn btn-soft" type="button">导出 JSON 备份</button>
+          <label class="btn btn-soft" style="cursor:pointer;">
+            导入 JSON
+            <input id="importJsonInput" type="file" accept="application/json" style="display:none;" />
+          </label>
+          <button id="resetDataBtn" class="btn btn-ghost" type="button">重置为初始版本</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming Sync Confirmation Modal -->
+  <div id="incomingSyncModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3>💌 收到新的婚礼同步数据</h3>
+        <button class="close-btn" type="button" data-close-modal="incomingSyncModal">&times;</button>
+      </div>
+      <p id="incomingSyncDesc" style="font-size:13.5px; color:var(--ink-700); margin-bottom:16px;"></p>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-soft" type="button" data-close-modal="incomingSyncModal">暂不覆盖</button>
+        <button id="applyIncomingSyncBtn" class="btn btn-primary" type="button">确认应用最新进度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Add / Edit Modal -->
+  <div id="editorModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="editorModalTitle">编辑</h3>
+        <button class="close-btn" type="button" data-close-modal="editorModal">&times;</button>
+      </div>
+      <form id="editorForm" class="form-grid"></form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.enc.js"></script>
+  <script src="./auth.js"></script>
+</body>
+</html>
